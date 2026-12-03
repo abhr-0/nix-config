@@ -17,9 +17,9 @@
 
     fzf = rec {
       enable = true;
-      changeDirWidgetCommand = /* sh */ "${lib.getExe pkgs.fd} --type d --hidden --strip-cwd-prefix --exclude .git";
+      changeDirWidget.command = /* sh */ "${lib.getExe pkgs.fd} --type d --hidden --strip-cwd-prefix --exclude .git";
       defaultCommand = /* sh */ "${lib.getExe pkgs.fd} --hidden --strip-cwd-prefix --exclude .git";
-      fileWidgetCommand = defaultCommand;
+      fileWidget.command = defaultCommand;
     };
 
     ripgrep.enable = true;

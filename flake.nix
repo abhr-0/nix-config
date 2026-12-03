@@ -2,11 +2,11 @@
   description = "abhr-0's NixOS + home-manager configuration";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-26.11"; # Temporarily pin to 26.11
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -39,8 +39,8 @@
     import-tree.url = "github:vic/import-tree";
 
     nixvim = {
-      url = "github:nix-community/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs-unstable"; # WARN: Can cause issues, try disabling if nixvim fails to build (Also set in modules/flake-parts/nixvim.nix)
+      url = "github:nix-community/nixvim/nixos-26.11";
+      inputs.nixpkgs.follows = "nixpkgs"; # WARN: Can cause issues, try disabling if nixvim fails to build (Also set in modules/flake-parts/nixvim.nix)
       inputs.flake-parts.follows = "flake-parts";
     };
   };

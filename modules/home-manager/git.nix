@@ -46,7 +46,7 @@
 
     delta = {
       enable = true;
-      enableGitIntegration = true;
+      # enableGitIntegration = true; # FIX: Fails as difftastic.git.enable is true, should allow when difftastic.git.mode = "difftool"
       options = {
         line-numbers = true;
         side-by-side = true; # Can get annoying
@@ -65,10 +65,10 @@
 
     difftastic = {
       enable = true;
-      # git = {
-      #   enable = true;
-      #   mode = "difftool"; # As I want delta to be used by default # TODO: Uncomment in next release
-      # };
+      git = {
+        enable = true;
+        mode = "difftool"; # As I want delta to be used by default
+      };
     };
 
     git = {

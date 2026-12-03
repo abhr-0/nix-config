@@ -10,7 +10,6 @@ in
       plymouth.enable = true;
 
       # Enable "Silent Boot"
-      initrd.verbose = false;
       consoleLogLevel = 0;
       kernelParams = [
         "quiet"

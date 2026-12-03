@@ -8,7 +8,7 @@ there is no central import list.
 
 | Purpose                                                       | Command                                                                                             |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| CI gate (hosts + nixvim + pre-commit)                         | `nix flake check`                                                                                   |
+| CI gate (nixvim + pre-commit; hosts are shallow-checked)      | `nix flake check`                                                                                   |
 | Cheap eval of one host                                        | `nix eval --raw .#nixosConfigurations.earth.config.system.build.toplevel.drvPath`                   |
 | List a host's effective feature flags                         | `nix eval .#nixosConfigurations.earth.config.systemSettings`                                        |
 | Build host without switching                                  | `nixos-rebuild build --flake .#earth`                                                               |
@@ -19,7 +19,11 @@ there is no central import list.
 | Dev shell (sops, age, nix-init, nurl, nix-update, pre-commit) | `nix develop` (or `direnv allow`)                                                                   |
 | Format / lint                                                 | `nix fmt`; `pre-commit run --all-files`                                                             |
 
-There is no separate test suite; `nix flake check` is the verification step.
+There is no separate test suite; `nix flake check` is the verification step. For hosts it is
+shallow: it only forces `config.system.build.toplevel` far enough to check it is a
+derivation and to run assertions, but never instantiates it. Evaluation warnings (e.g.
+renamed Home Manager options) and deep errors only surface from the cheap-eval command
+above or an actual build, so run that when touching host or HM modules.
 Home Manager is a NixOS module by default here, so `home-manager switch` does not apply
 this config; rebuild the host instead. A host that sets
 `systemSettings.home-manager.enable = false` and carries `hosts/<hostName>/home.nix`
@@ -60,7 +64,7 @@ renaming `modules/flake-parts/_home-manager.nix`).
   `_sops.nix`, `_winrdp.nix`; rename to activate them. They are never evaluated, so CI
   does not check them.
 - `modules/nixvim/**` is standalone: `modules/flake-parts/nixvim.nix` evaluates it with
-  `evalNixvim` against its own `nixpkgs-unstable`, independent of the host's nixpkgs, and
+  `evalNixvim` against the host `nixpkgs`, and
   exposes it as `packages.neovim` (`nix run .#neovim`). `modules/flake-parts/pkgs.nix`
   also exposes all `perSystem` packages as `localPkgs`, so HM installs that same build via
   `localPkgs.neovim` in `modules/home-manager/default.nix` (package and `$EDITOR`).
@@ -76,10 +80,12 @@ renaming `modules/flake-parts/_home-manager.nix`).
 - The devshell provides package-maintenance tools: `nix-init` scaffolds a derivation
   from a source URL, `nurl` generates fetcher calls with hashes, and `nix-update`
   bumps the version/hash of an existing package.
-- `unstablePkgs` is a separate nixpkgs-unstable instance exposed by the same overlay.
-- nixvim also follows `nixpkgs-unstable`. If nixvim fails to build, remove the unstable
-  follow in both `flake.nix` and `modules/flake-parts/nixvim.nix` (per the warning in
-  those files).
+- `unstablePkgs` is a separate nixpkgs-unstable instance exposed by the same overlay. It
+  is currently unused (nothing is inherited from it), so system packages come from 26.11;
+  reach for `unstablePkgs.<pkg>` when the stable version is too old.
+- nixvim is pinned to its `nixos-26.11` branch in `flake.nix` and follows `nixpkgs`. If it
+  fails to build, remove the follow in both `flake.nix` and
+  `modules/flake-parts/nixvim.nix` (per the warning in those files).
 
 ## Repo-specific gotchas
 
@@ -100,5 +106,6 @@ renaming `modules/flake-parts/_home-manager.nix`).
   Add host keys/rules in `.sops.yaml` when adding a host or secret. `age.sshKeyPaths = []`
   and `generateKey = false`, so sops-nix will not import or generate host keys.
 - NixOS `system.stateVersion` is `23.05` and HM is `24.11`; don't bump without intent.
-- `nixpkgs` is pinned to 26.05 while nixvim and selected packages use unstable; don't
-  assume a package version matches the system nixpkgs.
+- `nixpkgs` is pinned to 26.11 and nixvim to its matching `nixos-26.11` branch;
+  `nixpkgs-unstable` still exists but is currently unused. Don't assume a package
+  version matches upstream.

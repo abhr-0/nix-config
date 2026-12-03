@@ -25,7 +25,6 @@
       gst-plugins-bad
       gst-plugins-ugly
       gst-libav
-      gst-vaapi
     ]); # Manually added to ensure symlinks to '/run/current-system/sw/lib/gstreamer-1.0/'
     # Read https://wiki.nixos.org/wiki/GStreamer#nautilus:_%22Your_GStreamer_installation_is_missing_a_plug-in.%22 for more info
 

@@ -15,7 +15,7 @@
       authenticator # TOTP provider
       bitwarden-desktop # Bitwarden Desktop Client
       proton-vpn # VPN
-      vaults # Encrypted vaults
+      # vaults # Encrypted vaults # FIX: Fails as it uses fuse2
 
       # Multimedia
       vlc # Media Player
