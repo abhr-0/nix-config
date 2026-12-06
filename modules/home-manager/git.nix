@@ -46,7 +46,7 @@
 
     delta = {
       enable = true;
-      # enableGitIntegration = true; # FIX: Fails as difftastic.git.enable is true, should allow when difftastic.git.mode = "difftool"
+      enableGitIntegration = true;
       options = {
         line-numbers = true;
         side-by-side = true; # Can get annoying
